@@ -1,4 +1,4 @@
-# Cutbin: a store for video and photo editing assets
+# Tweakr: a store for video and photo editing assets
 
 Sell LUTs, Lightroom and Premiere presets, overlays, transitions, sound effects, music and title templates.
 Customers browse, check out and **download the files instantly**. You run everything from a **separate admin panel**:
