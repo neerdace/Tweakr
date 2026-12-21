@@ -69,11 +69,29 @@ export async function relatedProducts(p: ProductRow, n = 4): Promise<ProductRow[
 }
 
 export async function allCategories() {
+ 
+export async function allCategories() {
   return db
-    .select({ id: categories.id, slug: categories.slug, name: categories.name, count: sql<number>`(select count(*) from products p where p.category_id = ${categories.id} and p.active = 1)`, total: sql<number>`(select count(*) from products p where p.category_id = ${categories.id})` })
+    .select({
+      id: categories.id,
+      slug: categories.slug,
+      name: categories.name,
+      count: sql<number>`(
+        select count(*)
+        from products p
+        where p.category_id = ${categories.id}
+        and p.active = 1
+      )`,
+      total: sql<number>`(
+        select count(*)
+        from products p
+        where p.category_id = ${categories.id}
+      )`,
+    })
     .from(categories)
     .orderBy(asc(categories.name))
     .all();
+}
 }
 
 export type OrderWithItems = typeof orders.$inferSelect & { items: (typeof orderItems.$inferSelect)[] };
