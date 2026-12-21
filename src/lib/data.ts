@@ -67,8 +67,6 @@ export async function relatedProducts(p: ProductRow, n = 4): Promise<ProductRow[
   if (!p.categoryId) return [];
   return base().where(and(eq(products.active, true), eq(products.categoryId, p.categoryId), sql`${products.id} != ${p.id}`)).limit(n).all();
 }
-
-export async function allCategories() {
  
 export async function allCategories() {
   return db
@@ -91,7 +89,6 @@ export async function allCategories() {
     .from(categories)
     .orderBy(asc(categories.name))
     .all();
-}
 }
 
 export type OrderWithItems = typeof orders.$inferSelect & { items: (typeof orderItems.$inferSelect)[] };
