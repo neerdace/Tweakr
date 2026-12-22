@@ -21,6 +21,46 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Diagnose Turso connection
+        run: |
+          node --input-type=module <<'NODE'
+          import { createClient } from "@libsql/client";
+
+          const url = process.env.DATABASE_URL;
+          const token = process.env.DATABASE_AUTH_TOKEN;
+
+          console.log("URL configured:", !!url);
+          console.log("Token configured:", !!token);
+
+          try {
+            console.log("Database host:", new URL(url).hostname);
+            const client = createClient({
+              url,
+              authToken: token
+            });
+
+            console.log("Testing SELECT 1...");
+            console.log(await client.execute("SELECT 1"));
+
+            console.log("Testing users table...");
+            console.log(await client.execute(
+              "SELECT count(*) AS total FROM users"
+            ));
+
+            console.log("TURSO CONNECTION TEST PASSED");
+            client.close();
+          } catch (error) {
+            console.error("CONNECTION TEST FAILED");
+            console.error("Message:", error.message);
+            console.error("Code:", error.code);
+            console.error("Cause:", error.cause?.message);
+            process.exit(1);
+          }
+          NODE
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_AUTH_TOKEN: ${{ secrets.DATABASE_AUTH_TOKEN }}
+
       - name: Seed database
         run: npm run db:seed
         env:
